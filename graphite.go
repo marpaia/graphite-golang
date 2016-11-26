@@ -64,13 +64,10 @@ func (graphite *Graphite) Disconnect() error {
 	return err
 }
 
-// Given a Metric struct, the SendMetric method sends the supplied metric to the
+// Given a Metric struct, the SendMetric method sends the supplied metric(s) to the
 // Graphite connection that the method is called upon
-func (graphite *Graphite) SendMetric(metric Metric) error {
-	metrics := make([]Metric, 1)
-	metrics[0] = metric
-
-	return graphite.sendMetrics(metrics)
+func (graphite *Graphite) SendMetric(metric ...Metric) error {
+	return graphite.sendMetrics(metric)
 }
 
 // Given a slice of Metrics, the SendMetrics method sends the metrics, as a
@@ -123,10 +120,8 @@ func (graphite *Graphite) sendMetrics(metrics []Metric) error {
 // The SimpleSend method can be used to just pass a metric name and value and
 // have it be sent to the Graphite host with the current timestamp
 func (graphite *Graphite) SimpleSend(stat string, value string) error {
-	metrics := make([]Metric, 1)
-	metrics[0] = NewMetric(stat, value, time.Now().Unix())
-	err := graphite.sendMetrics(metrics)
-	if err != nil {
+	m := NewMetric(stat, value, time.Now().Unix())
+	if err := graphite.SendMetric(m); err != nil {
 		return err
 	}
 	return nil
